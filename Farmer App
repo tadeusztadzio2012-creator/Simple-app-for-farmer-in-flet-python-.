@@ -1,0 +1,169 @@
+
+import flet as ft
+
+
+def main(page: ft.Page):
+    page.title = "Farming App"
+    page.bgcolor = "#101A14"
+    page.theme_mode = ft.ThemeMode.DARK
+    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+    page.padding = 20
+
+    title = ft.Text(
+        "Farming App",
+        bgcolor="#1B2B20",
+        color="#E5EFE7",
+        size=32,
+        weight=ft.FontWeight.BOLD
+    )
+
+    crops = ft.Row(
+        controls=[],
+        wrap=True,
+        spacing=15,
+        run_spacing=15
+    )
+
+    crop_quantities = []
+
+    total_display = ft.Text(
+        "Total quantity: 0 t",
+        size=27,
+        color="#70B77E",
+        weight=ft.FontWeight.BOLD
+    )
+
+    def calculate_total(e):
+        total = sum(
+            crop["quantity"] for crop in crop_quantities
+        )
+
+        total_display.value = f"Total quantity: {total} t"
+        page.update()
+
+    def add_crop_form(e):
+
+        crop_name_field = ft.TextField(
+            label="Crop name",
+            bgcolor="#1B2B20",
+            border_color="#42664A",
+            width=180
+        )
+
+        crop_quantity_field = ft.TextField(
+            label="Crop quantity in tons",
+            keyboard_type=ft.KeyboardType.NUMBER,
+            bgcolor="#1B2B20",
+            border_color="#42664A",
+            width=180
+        )
+
+        def save_crop(e):
+
+            crop_name = crop_name_field.value
+            quantity_value = crop_quantity_field.value
+
+            if not crop_name or not quantity_value:
+                return
+
+            try:
+                quantity = float(quantity_value.replace(",", "."))
+            except ValueError:
+                return
+
+            crop = {
+                "name": crop_name,
+                "quantity": quantity
+            }
+
+            crop_quantities.append(crop)
+
+            crop_card = None
+
+            def delete_crop(e):
+                crop_quantities.remove(crop)
+                crops.controls.remove(crop_card)
+                page.update()
+
+            delete_button = ft.Button(
+                "Delete",
+                width=85,
+                on_click=delete_crop,
+                bgcolor="#8B3535",
+                color="#FFFFFF"
+            )
+
+            crop_card = ft.Container(
+                content=ft.Column(
+                    controls=[
+                        ft.Text(
+                            crop_name,
+                            size=24,
+                            color="#E5EFE7",
+                            weight=ft.FontWeight.BOLD
+                        ),
+                        ft.Text(
+                            f"Quantity: {quantity} t",
+                            size=17,
+                            color="#70B77E"
+                        ),
+                        delete_button
+                    ],
+                    spacing=10
+                ),
+                bgcolor="#1B2B20",
+                padding=18,
+                border_radius=15
+            )
+
+            crops.controls.append(crop_card)
+
+            page.remove(crop_form)
+            page.update()
+
+        save_button = ft.Button(
+            "Save",
+            on_click=save_crop,
+            bgcolor="#426F4C",
+            color="#FFFFFF"
+        )
+
+        crop_form = ft.Row(
+            controls=[
+                crop_name_field,
+                crop_quantity_field,
+                save_button
+            ],
+            wrap=True,
+            spacing=10
+        )
+
+        page.add(crop_form)
+        page.update()
+
+    add_button = ft.Button(
+        "+ Add Crop",
+        width=150,
+        height=50,
+        on_click=add_crop_form,
+        bgcolor="#426F4C",
+        color="#FFFFFF"
+    )
+
+    calculate_button = ft.Button(
+        "Update quantities",
+        on_click=calculate_total,
+        bgcolor="#294832",
+        color="#FFFFFF"
+    )
+
+    page.add(
+        title,
+        add_button,
+        crops,
+        calculate_button,
+        total_display
+    )
+
+
+ft.run(main)
